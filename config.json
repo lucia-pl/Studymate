@@ -1,0 +1,9 @@
+{
+  "data_path": "data/records.json",
+  "agenda_days": 7,
+  "default_revision_days": 7,
+  "default_lead_days": 3,
+  "next_limit": 5,
+  "show_chart": false,
+  "show_stats": false
+}
