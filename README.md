@@ -8,7 +8,7 @@ A local, single-user, offline Python CLI for the Python I group assignment. The 
 
 | Group number | Members | GitHub repository |
 | --- | --- | --- |
-| To be supplied | To be supplied | To be supplied |
+| Group 2 | Dingshuang Hou, Jorge Plaza de los Reyes Álvarez, Daniyal Junaid Nainitalwala, Lucia Parreño Legorburo, Latiko Mulugeta Aga | https://github.com/lucia-pl/Studymate.git |
 
 ## Install and start
 
