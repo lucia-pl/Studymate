@@ -273,7 +273,7 @@ class StudyMenu:
         kind = 'exam' if _choose('Task type', ('1', '2')) == '1' else 'assignment'
         fields = {
             'title': _validated('Title', validators.validate_title),
-            'course': _validated('Course (e.g. PY101)', validators.validate_course),
+            'course': _validated('Course', validators.validate_course),
             'due_date': _validated('Due date (YYYY-MM-DD)', validators.validate_date).isoformat(),
             'estimated_hours': _validated('Estimated hours', lambda value: validators.validate_hours(
                 value, 'estimated_hours', True)),
