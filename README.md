@@ -249,4 +249,4 @@ Tests use `unittest`, fixed dates, temporary files and separate Python processes
 
 ## AI use disclosure
 
-OpenAI Codex assisted with interpreting the assignment, generating code, tests, synthetic data and documentation, reviewing the submission files and running local checks.
+OpenAI Codex assisted with interpreting the assignment, optimizing code, tests, synthetic data and documentation, reviewing the submission files and running local checks.
