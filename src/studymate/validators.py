@@ -18,12 +18,18 @@ def validate_date(value: str) -> date:
 
 
 def validate_course(value: str) -> str:
-    """Trim and uppercase a course code before checking its format."""
+    """Validate and normalize a course name or code."""
     if not isinstance(value, str):
         raise ValueError('course must be text')
-    value = value.strip().upper()
-    if not re.fullmatch(r'[A-Z]{2,8}[0-9]{2,4}', value):
-        raise ValueError('course must contain 2–8 letters followed by 2–4 digits, e.g. PY101')
+
+    value = ' '.join(value.split()).upper()
+
+    if not re.fullmatch(r'[\w &()./\-]{1,50}', value):
+        raise ValueError('Course must contain 1–50 valid characters')
+
+    if not any(char.isalnum() for char in value):
+        raise ValueError('Course must contain letters or numbers')
+
     return value
 
 
@@ -96,7 +102,7 @@ def clean_import_row(raw: dict) -> tuple[dict, str, bool]:
         raise ValueError(f"missing values: {', '.join(missing)}")
     before = dict(row)
     row['kind'] = row['kind'].casefold()
-    row['course'] = row['course'].replace(' ', '').upper()
+    row['course'] = validate_course(row['course'])
     row['due_date'] = normalize_date(row['due_date'])
     for field in ('estimated_hours', 'completed_hours'):
         if field in row:
