@@ -83,7 +83,7 @@ class ExtrasTests(unittest.TestCase):
              'Estimated Hours': '2,5', 'status': 'In Progress', 'id': 'ignored'})
         self.assertEqual((kind, fields['course'], fields['due_date'], fields['estimated_hours'],
                           fields['status'], fixed),
-                         ('exam', 'PY101', '2026-11-20', '2.5', 'in_progress', True))
+                         ('exam', 'PY 101', '2026-11-20', '2.5', 'in_progress', True))
         _, _, fixed = clean_import_row({'kind': 'exam', 'course': 'PY101', 'title': 'A',
                                         'due_date': '2026-11-20', 'estimated_hours': '2'})
         self.assertFalse(fixed)

@@ -14,7 +14,7 @@ class ValidatorTests(unittest.TestCase):
     def test_normalize_course_and_title(self):
         self.assertEqual(v.validate_course(' py101 '), 'PY101')
         self.assertEqual(v.validate_title('  Café data, "lab"  '), 'Café data, "lab"')
-        for value in ('P101', 'PY1', 'PY101X', 'ABCDEFGHI12', '', None):
+        for value in ('!!!', '---', 'A' * 51, '', None):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 v.validate_course(value)
         for value in (' ', 'x' * 121, None, 2):

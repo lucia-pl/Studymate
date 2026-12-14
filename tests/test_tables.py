@@ -130,7 +130,7 @@ class TableTests(unittest.TestCase):
         source = self.folder / 'tasks.csv'
         source.write_text('kind,course,title,due_date,estimated_hours\n'
                           'exam,xx 01,First,13/11/2026,1\n'
-                          'exam,XX01,first,2026-11-13,1\n'
+                          'exam,XX 01,first,2026-11-13,1\n'
                           'assignment,AA01,Second,2026-11-14,3\n'
                           'exam,XX01,,2026-11-13,1\n', encoding='utf-8')
         before = self.path.read_bytes()
