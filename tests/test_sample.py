@@ -24,15 +24,15 @@ class SampleTests(unittest.TestCase):
         self.assertTrue(plan['overdue'])
 
         summary = reports.workload(items)
-        self.assertEqual(summary['total_hours'], 127)
-        self.assertEqual(summary['total_count'], 20)
+        self.assertEqual(summary['remaining_hours'], 127)
+        self.assertEqual(summary['count'], 20)
 
         with tempfile.TemporaryDirectory() as folder:  # so the repo's own config.json is not read
             shown = subprocess.run(
                 [sys.executable, '-m', 'studymate.main', '--data', str(SAMPLE), 'report', 'workload', '--chart', '--stats'],
                 cwd=folder, capture_output=True, text=True, encoding='utf-8')
         self.assertEqual(shown.returncode, 0, shown.stderr)
-        self.assertIn('20 unfinished', shown.stdout)
+        self.assertRegex(shown.stdout, r'(?m)^TOTAL +\| +127h +\| +20$')
         self.assertIn('Median', shown.stdout)
 
 

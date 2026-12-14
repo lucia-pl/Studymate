@@ -3,6 +3,7 @@ import argparse
 import csv
 import sys
 from datetime import date
+from pathlib import Path
 
 from studymate import config, reports, storage, validators
 from studymate.menu import run_menu
@@ -110,24 +111,23 @@ def show_report(args: argparse.Namespace, service: StudyService, settings: confi
     if args.report_name == 'agenda':
         as_of = as_of_date(args.as_of)
         days = args.days if args.days is not None else settings.agenda_days
-        print(reports.render_agenda(reports.agenda(service.items, as_of, days), as_of, days))
+        print(reports.render_agenda(reports.agenda(service.items, as_of, days)))
     elif args.report_name == 'workload':
         summary = reports.workload(service.items)
         print(reports.render_workload(summary, chart=args.chart or settings.show_chart))
         if args.stats or settings.show_stats:
-            stats = reports.render_stats(reports.course_stats(service.items), list(summary['courses']))
-            if stats:
-                print(stats)
+            print()
+            print(reports.render_stats(reports.course_stats(service.items)))
     else:
         as_of = as_of_date(args.as_of)
         limit = args.limit if args.limit is not None else settings.next_limit
-        print(reports.render_next(reports.next_up(service.items, as_of, limit), as_of))
+        print(reports.render_next(reports.next_up(service.items, as_of, limit)))
 
 
 def run_command(args: argparse.Namespace, service: StudyService, settings: config.Settings) -> None:
     """Call the service, storage or reports function for one command and print the result."""
     if args.command == 'menu':
-        run_menu(service, settings, config.CONFIG_NAME)
+        run_menu(service, settings, config.CONFIG_PATH)
     elif args.command == 'add':
         values = record_values(args)
         if args.kind == 'exam' and 'revision_days' not in values:
@@ -148,11 +148,13 @@ def run_command(args: argparse.Namespace, service: StudyService, settings: confi
     elif args.command == 'report':
         show_report(args, service, settings)
     elif args.command == 'export':
-        config.check_separate_path(args.output, config.CONFIG_NAME, 'export path')
-        storage.export_csv(service.path, service.items, args.output)
+        output = Path(args.output)
+        config.check_separate_path(output, config.CONFIG_PATH)
+        storage.export_csv(output, service.items, source=service.path)
         print(f'Exported {len(service.items)} tasks to {args.output}')
     elif args.command == 'import':
-        print(reports.render_import(service.import_csv(args.input, dry_run=args.dry_run)))
+        report = service.import_csv(args.input, dry_run=args.dry_run)
+        print(reports.render_import(report, dry_run=args.dry_run))
     elif args.command == 'purge-overdue':
         as_of = as_of_date(args.as_of)
         if args.yes:
@@ -173,8 +175,9 @@ def main(argv: list[str] | None = None) -> None:
     """Run one command. Bad arguments exit with code 2 (argparse), other errors with code 1."""
     args = build_parser().parse_args(argv)
     try:
-        settings = config.load_settings(config.CONFIG_NAME)
-        data_path = config.validate_data_path(args.data or settings.data_path, config.CONFIG_NAME)
+        settings = config.load_settings(config.CONFIG_PATH)
+        data_text = str(settings.data_path) if args.data is None else args.data
+        data_path = config.validate_data_path(data_text, config.CONFIG_PATH)
         run_command(args, StudyService(data_path), settings)
     except (ValueError, OSError, csv.Error) as error:
         sys.exit(f'Error: {error}')

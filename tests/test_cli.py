@@ -169,7 +169,7 @@ class CLITests(unittest.TestCase):
         preview = self.run_data('import', '--input', str(source), '--dry-run')
         self.assert_ok(preview)
         self.assertIn('DRY RUN', preview.stdout)
-        self.assertIn('Imported: 1', preview.stdout)
+        self.assertRegex(preview.stdout, r'(?m)^Imported +\| +1$')
         self.assertFalse(self.data.exists())
 
     def test_import_saves_fixes_and_duplicates(self):
@@ -182,11 +182,12 @@ class CLITests(unittest.TestCase):
             'exam,PY101,Bad,2026-02-30,2,,,,\n', encoding='utf-8-sig')
         first = self.run_data('import', '--input', str(source))
         self.assert_ok(first)
-        for line in ('Read: 4', 'Imported: 3', 'Fixed: 1', 'Duplicates: 0', 'Rejected: 1', 'Row 5:'):
-            self.assertIn(line, first.stdout)
+        for label, count in (('Rows read', 4), ('Imported', 3), ('Fixed', 1), ('Duplicates', 0), ('Rejected', 1)):
+            self.assertRegex(first.stdout, rf'(?m)^{label} +\| +{count}$')
+        self.assertRegex(first.stdout, r'(?m)^ +5 \| invalid calendar date')
         second = self.run_data('import', '--input', str(source))
-        self.assertIn('Imported: 0', second.stdout)
-        self.assertIn('Duplicates: 3', second.stdout)
+        self.assertRegex(second.stdout, r'(?m)^Imported +\| +0$')
+        self.assertRegex(second.stdout, r'(?m)^Duplicates +\| +3$')
         self.assertEqual(len(self.saved()), 3)
         broken = self.cwd / 'broken.csv'
         broken.write_text('kind,title\nexam,' + 'x' * 200000 + '\n', encoding='utf-8')

@@ -64,15 +64,22 @@ class StudyService:
         ]
         return sorted(matches, key=lambda item: (item.due_date, item.id))
 
-    def update(self, item_id: str, **changes) -> StudyItem:
-        """Change some fields of one task. The whole task is validated again before saving."""
+    def update(self, item_id: str, *, skip_unchanged: bool = False, **changes) -> StudyItem:
+        """Change some fields of one task. The whole task is validated again before saving.
+
+        With skip_unchanged=True, an edit that leaves every value the same returns the
+        existing task without saving.
+        """
         if not changes:
             raise ValueError('update requires at least one change')
         if 'id' in changes or 'kind' in changes:
             raise ValueError('id and kind cannot be changed')
-        data = self._find(item_id).to_dict()
+        current = self._find(item_id)
+        data = current.to_dict()
         data.update(changes)
         revised = StudyItem.from_dict(data)
+        if skip_unchanged and revised.to_dict() == current.to_dict():
+            return current
         self.replace_items([revised if item.id == item_id else item for item in self.items])
         return revised
 
@@ -84,7 +91,7 @@ class StudyService:
 
     def import_csv(self, path, dry_run: bool = False) -> dict:
         """Clean and import CSV rows. Bad rows and duplicates are skipped and counted."""
-        rows = storage.read_csv_rows(path)
+        rows = storage.read_csv_rows(Path(path))
         seen = {self._duplicate_key(item) for item in self.items}
         accepted, rejected = [], []
         duplicates = fixed = 0

@@ -249,7 +249,7 @@ class StudyMenu:
         _show_tasks(self.service.filter())
 
     def _search(self) -> None:
-        _show_tasks(self.service.filter(text=_ask('Search title or course')))
+        _show_tasks(self.service.filter(search=_ask('Search title or course')))
 
     def _select_task(self) -> StudyItem:
         items = self.service.filter()
@@ -287,7 +287,7 @@ class StudyMenu:
             fields[offset] = _ask(label, default=str(days))
             before = self._before_change()
             try:
-                item = self.service.add(kind, fields)
+                item = self.service.add(kind, **fields)
             except ValueError as exc:
                 print(f'Error: {exc}')
                 continue
@@ -325,7 +325,7 @@ class StudyMenu:
                 return
             before = self._before_change()
             try:
-                updated = self.service.update(item.id, {field: entered}, skip_unchanged=True)
+                updated = self.service.update(item.id, skip_unchanged=True, **{field: entered})
             except ValueError as exc:
                 print(f'Error: {exc}')
                 continue
@@ -409,7 +409,7 @@ class StudyMenu:
         print('1 All task types    2 Exam    3 Assignment')
         kinds = {'1': None, '2': 'exam', '3': 'assignment'}
         kind = kinds[_choose('Task type', kinds, default='1')]
-        overdue, _ = self.service.purge_overdue(as_of, kind)
+        overdue = self.service.purge_overdue(as_of, kind)
         if not overdue:
             print('No overdue tasks.')
             return

@@ -90,7 +90,7 @@ def _record_line(table: Table, row: tuple[str, ...], compact: bool) -> str:
 def render_tasks(items: list[StudyItem], *, numbered: bool = False) -> str:
     """Render a task list used by search, selection and cleanup previews."""
     if not items:
-        return 'No tasks found.' if numbered else 'No records found.'
+        return 'No tasks found.' if numbered else 'No tasks.'
     header = ('#' if numbered else 'ID', 'TYPE', 'COURSE', 'TITLE', 'DUE', 'STATUS', 'LEFT')
     rows = [(str(number) if numbered else item.id, item.kind, item.course, item.title,
              item.due_date.isoformat(), item.status, f'{item.remaining_hours():g}h')
@@ -158,7 +158,7 @@ def render_stats(stats: dict[str, dict[str, float]], color: bool = False) -> str
     rows = [(course, f"{_decimal(values['mean'])}h", f"{values['median']:g}h",
              f"{values['maximum']:g}h", f"{values['pstdev']:g}h") for course, values in stats.items()]
     table = Table(header, rows, right=(1, 2, 3, 4))
-    lines = [paint('STATISTICS: hours still to do per unfinished task, by course', BOLD, color),
+    lines = [paint('STATISTICS: Mean, Median, Max and SD of hours left per unfinished task', BOLD, color),
              table.row(header)]
     lines.extend(table.row(row, styles={0: CYAN} if color else None) for row in rows)
     return '\n'.join(lines)
@@ -200,6 +200,6 @@ def render_import(report: dict, dry_run: bool = False) -> str:
     sections = ['DRY RUN (nothing saved).'] if dry_run else []
     sections.append(Table(('RESULT', 'COUNT'), totals, right=(1,)).render(totals))
     if rejected:
-        rows = [(str(number), reason) for number, reason in rejected]
+        rows = [(str(entry['row']), entry['reason']) for entry in rejected]
         sections.append(Table(('ROW', 'REASON'), rows, right=(0,), wrap=1).render(rows))
     return '\n\n'.join(sections)

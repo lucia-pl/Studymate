@@ -32,9 +32,9 @@ def check_separate_path(path: Path, config_path: Path) -> None:
 
 def validate_data_path(value: str, config_path: Path) -> Path:
     """Check that the store can occupy a file path separate from settings."""
-    if not isinstance(value, str) or not value.strip() or '\x00' in value or value.endswith('/'):
+    if not isinstance(value, str) or not value.strip() or '\x00' in value or value.strip().endswith('/'):
         raise ValueError('data_path must be a nonempty file path')
-    path = Path(value)
+    path = Path(value.strip())
     check_separate_path(path, config_path)
     if path.is_dir() or any(parent.is_file() for parent in path.parents):
         raise ValueError('data_path must point to a file under a directory')
