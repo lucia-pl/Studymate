@@ -32,8 +32,8 @@ StudyMate reads `config.json` from the directory where you run the command. The 
 | New exam revision days | `add --revision-days N` | `default_revision_days` | 7 |
 | New assignment lead days | `add --lead-days N` | `default_lead_days` | 3 |
 | Upcoming task count | `report next --limit N` | `next_limit` | 5 |
-| Workload chart | `report workload --chart / --no-chart` | `show_chart` | false |
-| Workload statistics | `report workload --stats / --no-stats` | `show_stats` | false |
+| Workload chart | `report workload --chart` | `show_chart` | false |
+| Workload statistics | `report workload --stats` | `show_stats` | false |
 
 Run `uv run studymate menu` and choose **9 · Settings**. Use **1–5** to edit values and **6–7** to toggle the workload options. **8** resets the draft to built-in defaults. **9** saves all seven settings to `config.json` and returns to the main menu. **0** or **B** discards the draft. The default data file changes on the next launch. Other saved settings apply immediately. Existing tasks and undo/redo history stay intact. A temporary `--data` override never becomes the saved default automatically.
 
@@ -231,7 +231,7 @@ Tests use `unittest`, fixed dates, temporary files and separate Python processes
 | III · Lists, dicts, set and nested structures | `StudyService._find` dict lookup; `storage.load` duplicate-ID set; `reports.agenda` dict of lists and `workload` dict of course dictionaries |
 | IV · Comprehensions, lambda sorting, enumerate | `StudyService.filter/update`; `reports.workload` sorted lambda; `storage.load` enumerate for record error positions |
 | V · JSON, missing/corrupt handling, CSV | `storage.load/save/export_csv`; `tests/test_storage.py` |
-| VI · Regex and string normalization | `validators.validate_course/validate_date`; title `.strip()`, course `.upper()`, search `.casefold()` |
+| VI · Regex and string normalization | `validators.validate_course/validate_date`; title `.strip()`, course `.upper()`, search `.lower()` |
 | VII · \>=5 argparse subcommands, pathlib, backup | `main.build_parser` defines 11 commands and three nested reports. `storage.backup` writes a timestamped copy. |
 | VIII · Class initialization, methods, string display and serialization | `models.StudyItem.__init__/__str__/to_dict/from_dict`, inherited by both record types |
 | IX · Base \+ two subclasses, super, overrides and polymorphism | `models.Exam/Assignment.__init__/action_date`; `reports.agenda`; `StudyItem.from_dict` classmethod and `is_valid_status` staticmethod |
@@ -240,7 +240,7 @@ Tests use `unittest`, fixed dates, temporary files and separate Python processes
 | \>=30 synthetic samples and safe demo | `data/sample.json`, `tests/test_sample.py` |
 | Robustness and extra-credit tests | `tests/test_validators.py`, `test_models.py`, `test_storage.py`, `test_reports.py`, `test_cli.py`, `test_sample.py`, `test_extras.py` |
 | CSV import and cleaning report | `services.StudyService.import_csv`, `validators.clean_import_row`, `reports.render_import` |
-| Interactive menu and session undo/redo | `studymate menu`, `tests/test_menu.py` |
+| Interactive menu and session undo/redo | `studymate menu`|
 | JSON settings | `config.py`, `config.json`, `tests/test_config.py` and `tests/test_cli.py` |
 | Scheduled run | macOS cron invokes `studymate backup` at 18:00 using the rule above. |
 | Course statistics and terminal chart | `reports.course_stats` uses `statistics.mean`, `median` and `pstdev`. `reports.render_workload` draws the chart. |
